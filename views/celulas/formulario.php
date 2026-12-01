@@ -1,17 +1,35 @@
 <?php include VIEWS . '/layout/header.php'; ?>
 
+<?php
+$idCelulaForm = (int)($celula['Id_Celula'] ?? 0);
+$desdeDetalle = $idCelulaForm > 0 && (string)($_POST['desde'] ?? $_GET['desde'] ?? '') === 'detalle';
+$urlVolverCelula = $desdeDetalle
+    ? (PUBLIC_URL . 'index.php?url=celulas/detalle&id=' . $idCelulaForm)
+    : (PUBLIC_URL . 'index.php?url=celulas');
+$etiquetaVolverCelula = $desdeDetalle ? 'Volver al Celugrama' : 'Volver al listado';
+?>
+
+<div class="celulas-volver-row">
+    <a class="celulas-volver" href="<?= htmlspecialchars($urlVolverCelula) ?>"><i class="bi bi-arrow-left" aria-hidden="true"></i> <?= htmlspecialchars($etiquetaVolverCelula) ?></a>
+    <?php if ($desdeDetalle): ?>
+    <a class="celulas-volver" href="<?= PUBLIC_URL ?>index.php?url=celulas"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al listado</a>
+    <?php endif; ?>
+</div>
+
 <div class="page-header">
     <h2><?= isset($celula) ? 'Editar' : 'Nueva' ?> Célula</h2>
-    <a href="<?= PUBLIC_URL ?>index.php?url=celulas" class="btn btn-secondary">Volver</a>
 </div>
 
 <div class="form-container">
     <?php if (!empty($error_cierre)): ?>
         <div class="alert alert-danger" style="margin-bottom:14px;"><?= htmlspecialchars((string)$error_cierre) ?></div>
     <?php endif; ?>
-    <form method="POST"<?= isset($celula['Id_Celula']) ? ' action="' . htmlspecialchars(PUBLIC_URL . 'index.php?url=celulas/editar&id=' . (int)$celula['Id_Celula']) . '"' : '' ?>>
+    <form method="POST"<?= isset($celula['Id_Celula']) ? ' action="' . htmlspecialchars(PUBLIC_URL . 'index.php?url=celulas/editar&id=' . (int)$celula['Id_Celula'] . ($desdeDetalle ? '&desde=detalle' : '')) . '"' : '' ?>>
         <?php if (isset($celula['Id_Celula'])): ?>
         <input type="hidden" name="id_celula" value="<?= (int)$celula['Id_Celula'] ?>">
+        <?php endif; ?>
+        <?php if ($desdeDetalle): ?>
+        <input type="hidden" name="desde" value="detalle">
         <?php endif; ?>
         <?php
         $tipoCelulaSeleccionada = strtolower(trim((string)($_POST['tipo_celula'] ?? '')));
@@ -265,7 +283,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Guardar</button>
-            <a href="<?= PUBLIC_URL ?>index.php?url=celulas" class="btn btn-secondary">Cancelar</a>
+            <a href="<?= htmlspecialchars($urlVolverCelula) ?>" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
 </div>

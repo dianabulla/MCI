@@ -25,6 +25,11 @@ $detalleUrl = PUBLIC_URL . 'index.php?url=celulas/detalle&id=' . $idCelula;
 $listaUrl = PUBLIC_URL . 'index.php?url=celulas';
 ?>
 
+<div class="celulas-volver-row">
+    <a class="celulas-volver" href="<?= htmlspecialchars($detalleUrl) ?>"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al Celugrama</a>
+    <a class="celulas-volver" href="<?= htmlspecialchars($listaUrl) ?>"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al listado</a>
+</div>
+
 <div class="page-header">
     <h2>Reporte individual · <?= htmlspecialchars($nombreCelula) ?></h2>
     <div class="celulas-actions-row">
@@ -32,11 +37,9 @@ $listaUrl = PUBLIC_URL . 'index.php?url=celulas';
             <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
             <span>Descargar Excel</span>
         </a>
-        <a href="<?= htmlspecialchars($detalleUrl) ?>" class="btn btn-sm celulas-action-btn celulas-action-btn--icon" title="Celugrama" aria-label="Celugrama">
+        <a href="<?= htmlspecialchars($detalleUrl) ?>" class="btn btn-sm celulas-action-btn" title="Celugrama">
             <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>
-        </a>
-        <a href="<?= htmlspecialchars($listaUrl) ?>" class="btn btn-sm celulas-action-btn celulas-action-btn--icon" title="Volver a células" aria-label="Volver">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Celugrama</span>
         </a>
     </div>
 </div>

@@ -15,7 +15,12 @@ $fechaReporteDefault = substr(trim((string)($fechaReporteDefault ?? date('Y-m-d'
 $puedeReportarCelula = !empty($puedeReportarCelula);
 $abrirReporte = !empty($abrirReporte);
 $mensajeReporte = trim((string)($mensajeReporte ?? ''));
+$mensajeReporteTexto = trim((string)($mensajeReporteTexto ?? ''));
 ?>
+
+<div class="celulas-volver-row">
+    <a class="celulas-volver" href="<?= PUBLIC_URL ?>index.php?url=celulas"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al listado</a>
+</div>
 
 <div class="page-header">
     <div>
@@ -39,15 +44,17 @@ $mensajeReporte = trim((string)($mensajeReporte ?? ''));
         </a>
         <?php endif; ?>
         <?php if (AuthController::puede('celulas:editar')): ?>
-        <a href="<?= PUBLIC_URL ?>index.php?url=celulas/editar&id=<?= $idCelulaDetalle ?>" class="btn btn-sm celulas-action-btn celulas-action-btn--icon celulas-action-btn--edit" title="Editar" aria-label="Editar">
+        <a href="<?= PUBLIC_URL ?>index.php?url=celulas/editar&id=<?= $idCelulaDetalle ?>&desde=detalle" class="btn btn-sm celulas-action-btn celulas-action-btn--icon celulas-action-btn--edit" title="Editar" aria-label="Editar">
             <i class="bi bi-pencil-fill" aria-hidden="true"></i>
         </a>
         <?php endif; ?>
     </div>
 </div>
 
-<?php if ($mensajeReporte === '1' || $mensajeReporte === 'ok'): ?>
-<div class="alert alert-success" style="margin-bottom:14px;">Célula reportada. El Celugrama ya refleja la asistencia.</div>
+<?php if ($mensajeReporteTexto !== ''): ?>
+<div class="alert alert-success" role="status" style="margin-bottom:14px;"><?= htmlspecialchars($mensajeReporteTexto, ENT_QUOTES, 'UTF-8') ?></div>
+<?php elseif ($mensajeReporte === '1' || $mensajeReporte === 'ok'): ?>
+<div class="alert alert-success" role="status" style="margin-bottom:14px;">Célula reportada con éxito.</div>
 <?php endif; ?>
 
 <div class="detail-container detail-container--celugrama">
@@ -892,12 +899,13 @@ $puedeNoSeDisponeDetalle = !empty($celugrama['puede_eliminar_miembro']);
                     }
                     return;
                 }
-                showFlash(true, res.data.message || 'Célula reportada.');
+                showFlash(true, res.data.message || 'Célula reportada con éxito.');
                 setTimeout(function () {
                     var url = new URL(window.location.href);
                     url.searchParams.set('reportado', '1');
+                    url.searchParams.delete('reporte');
                     window.location.href = url.toString();
-                }, 500);
+                }, 1600);
             }).catch(function () {
                 showFlash(false, 'Error de conexión. Intenta de nuevo.');
                 if (btnGuardar) {

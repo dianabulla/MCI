@@ -501,6 +501,11 @@ class CelulaController extends BaseController {
         $celugrama = $this->construirCelugramaDetalle((int)$id, is_array($celula) ? $celula : [], $trimestreClave);
         $mensajeCelugrama = trim((string)($_GET['celugrama'] ?? ''));
         $mensajeReporte = trim((string)($_GET['reportado'] ?? ''));
+        $mensajeReporteTexto = '';
+        if ($mensajeReporte === '1' || $mensajeReporte === 'ok') {
+            $mensajeReporteTexto = trim((string)($_SESSION['flash_reporte_celula'] ?? ''));
+            unset($_SESSION['flash_reporte_celula']);
+        }
         $abrirReporte = trim((string)($_GET['reporte'] ?? '')) === '1';
 
         $fechaReporteDefault = $this->fechaPorDefectoReporteCelugrama();
@@ -515,6 +520,7 @@ class CelulaController extends BaseController {
             'celugrama' => $celugrama,
             'mensajeCelugrama' => $mensajeCelugrama,
             'mensajeReporte' => $mensajeReporte,
+            'mensajeReporteTexto' => $mensajeReporteTexto,
             'abrirReporte' => $abrirReporte,
             'fechaReporteDefault' => $fechaReporteDefault,
             'puedeReportarCelula' => AuthController::puede('asistencias:crear'),

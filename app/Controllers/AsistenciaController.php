@@ -69,6 +69,9 @@ class AsistenciaController extends BaseController {
     }
 
     private function responderRegistroCelula(bool $esAjax, bool $ok, string $mensaje, string $returnUrl, string $fechaHora): void {
+        if ($ok && $mensaje !== '') {
+            $_SESSION['flash_reporte_celula'] = $mensaje;
+        }
         if ($esAjax) {
             if (!$ok) {
                 http_response_code(400);
@@ -387,8 +390,17 @@ class AsistenciaController extends BaseController {
                 }
 
                 $rangoSemanaVisible = $this->formatearRangoSemanaReporteVisible($fecha);
-                $mensajeOk = 'Célula reportada con éxito. Semana reportada ' . $rangoSemanaVisible
-                    . '. Enviado: ' . $fechaHora;
+                $anioSemana = '';
+                $tsSemana = strtotime($fecha);
+                if ($tsSemana !== false) {
+                    $anioSemana = date('Y', $tsSemana);
+                }
+                $semanaMensaje = $rangoSemanaVisible;
+                if ($anioSemana !== '' && strpos($semanaMensaje, $anioSemana) === false) {
+                    $semanaMensaje .= ' de ' . $anioSemana;
+                }
+                $mensajeOk = 'Célula reportada con éxito. Generado el ' . $fechaHora
+                    . ' Semana reportada: ' . $semanaMensaje . '.';
                 if ($fallos > 0) {
                     $mensajeOk .= '. Atención: ' . $fallos . ' miembro(s) no se guardaron; revisa e intenta de nuevo.';
                     $this->auditarReporteCelulaFallo(

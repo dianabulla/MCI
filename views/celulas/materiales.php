@@ -1,9 +1,13 @@
 
 <?php include VIEWS . '/layout/header.php'; ?>
 
+<div class="celulas-volver-row">
+    <a class="celulas-volver" href="<?= PUBLIC_URL ?>?url=celulas"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al listado</a>
+    <a class="celulas-volver" href="<?= PUBLIC_URL ?>?url=home/material"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Material</a>
+</div>
+
 <div class="page-header">
     <h2>Material para Células (PDF)</h2>
-    <a href="<?= PUBLIC_URL ?>?url=home/material" class="btn btn-secondary">Volver a Material</a>
 </div>
 
 <?php if (!empty($mensaje ?? '')): ?>

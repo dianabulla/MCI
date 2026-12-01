@@ -1,6 +1,6 @@
 # Células
 
-Registro actualizado el **26 de noviembre de 2026**. Estos cambios están en el código y en producción (FTP Hostinger).
+Registro actualizado el **1 de diciembre de 2026**. Estos cambios están en el código y en producción (FTP Hostinger).
 
 ## Nombre del módulo
 
@@ -63,6 +63,29 @@ La ruta `celulas/celugrama/guardar` ya no guarda indicadores manuales (solo qued
 ### Reportar célula
 
 Se hace en un modal dentro del Celugrama (POST a `asistencias/registrar`). Desde el listado, «Reportar célula» abre `celulas/detalle&id=…&reporte=1` y abre el modal.
+
+Al guardar bien, el aviso dice las tres cosas y se queda en el Celugrama:
+
+**Célula reportada con éxito. Generado el 01/12/2026 01:02 p.m. Semana reportada: del 30 de noviembre al 6 de diciembre de 2026.**
+
+- **Generado el** es la fecha y hora en que se guardó el reporte.
+- **Semana reportada** es de lunes a domingo según la fecha elegida en el formulario. Si la semana cruza de año, el texto trae los dos años.
+
+## Volver atrás (1 dic 2026)
+
+Cada pantalla hija del módulo tiene un enlace **Volver** arriba, para no salir al inicio y volver a entrar.
+
+| Pantalla | A dónde vuelve |
+| --- | --- |
+| Celugrama | Listado de células |
+| Reporte individual | Celugrama de esa célula y listado |
+| Nueva célula | Listado. Cancelar usa el mismo destino |
+| Editar desde el Celugrama | Celugrama y listado |
+| Editar desde el listado | Listado |
+| Material de células | Listado y Material |
+| Dashboard de células | Listado |
+
+El listado es la entrada del módulo y no lleva un volver al inicio.
 
 ### Indicador de miembros (historial en esa célula)
 

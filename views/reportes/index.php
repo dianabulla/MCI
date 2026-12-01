@@ -477,6 +477,12 @@ $renderTablaMinisterial = static function(string $tablaKey, array $tabla, array 
 
 ?>
 
+<?php if (!empty($esReporteCelulas)): ?>
+<div class="celulas-volver-row">
+    <a class="celulas-volver" href="<?= PUBLIC_URL ?>?url=celulas"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al listado</a>
+</div>
+<?php endif; ?>
+
 <div class="page-header report-page-header report-shell-head">
     <div>
         <h2><?= $esReporteCelulas ? 'Dashboard · Células' : 'Reportes' ?></h2>

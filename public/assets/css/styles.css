@@ -1057,6 +1057,28 @@ body {
     font-weight: 700;
 }
 
+.celulas-volver-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0 0 12px;
+}
+
+.celulas-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+.celulas-volver:hover {
+    color: #1e3a8a;
+    text-decoration: underline;
+}
+
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
