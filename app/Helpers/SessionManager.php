@@ -1,6 +1,9 @@
 <?php
 /**
- * Sesión: cookie de navegador y cierre al cerrar sesión (sin corte por inactividad).
+ * Sesión: cookie de 30 días para todo el sitio (sin corte por inactividad).
+ * Safari en iPhone no guarda la cookie si la respuesta trae Expires en el pasado
+ * o si la ruta de la cookie no coincide con la página siguiente. Por eso el login
+ * volvía a la pantalla de entrada a los pocos segundos, sin salir del navegador.
  */
 class SessionManager {
     /** 0 = no cerrar la sesión por inactividad. */
@@ -19,13 +22,18 @@ class SessionManager {
         ini_set('session.gc_maxlifetime', (string)$gc);
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
+        // PHP, por defecto, manda Expires: 1981 junto con la cookie. Safari en iPhone
+        // no la guarda y el siguiente clic llega sin sesión.
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_cache_limiter('');
+        }
 
         $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 
         $params = [
-            'lifetime' => 0,
-            'path' => self::cookiePath(),
+            'lifetime' => self::SESSION_GC_SECONDS,
+            'path' => '/',
             'domain' => '',
             'secure' => $secure,
             'httponly' => true,
@@ -53,6 +61,8 @@ class SessionManager {
             return;
         }
 
+        self::persistirCookie();
+
         if (!self::sesionAutenticada()) {
             return;
         }
@@ -76,17 +86,61 @@ class SessionManager {
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
             $p = session_get_cookie_params();
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $p['path'] ?? '/',
-                $p['domain'] ?? '',
-                !empty($p['secure']),
-                !empty($p['httponly'])
-            );
+            foreach (self::rutasCookie() as $ruta) {
+                $p['path'] = $ruta;
+                self::enviarCookie('', time() - 42000, $p);
+            }
         }
         session_destroy();
+    }
+
+    /**
+     * Renueva la fecha de la cookie en cada visita para que iPhone no la trate como temporal.
+     */
+    private static function persistirCookie(): void {
+        if (headers_sent() || session_id() === '') {
+            return;
+        }
+        $params = session_get_cookie_params();
+        $params['path'] = '/';
+        self::enviarCookie(session_id(), time() + self::SESSION_GC_SECONDS, $params);
+        foreach (self::rutasCookie() as $ruta) {
+            if ($ruta === '/') {
+                continue;
+            }
+            $vieja = $params;
+            $vieja['path'] = $ruta;
+            self::enviarCookie('', time() - 42000, $vieja);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    private static function enviarCookie(string $valor, int $expires, array $params): void {
+        $opciones = [
+            'expires' => $expires,
+            'path' => ($params['path'] ?? '') !== '' ? (string)$params['path'] : '/',
+            'domain' => (string)($params['domain'] ?? ''),
+            'secure' => !empty($params['secure']),
+            'httponly' => !empty($params['httponly']),
+            'samesite' => (string)($params['samesite'] ?? 'Lax'),
+        ];
+
+        if (PHP_VERSION_ID >= 70300) {
+            setcookie(session_name(), $valor, $opciones);
+            return;
+        }
+
+        setcookie(
+            session_name(),
+            $valor,
+            $expires,
+            $opciones['path'],
+            $opciones['domain'],
+            $opciones['secure'],
+            $opciones['httponly']
+        );
     }
 
     public static function respondSessionExpired(): void {
@@ -137,12 +191,19 @@ class SessionManager {
         return strpos($accept, 'application/json') !== false;
     }
 
-    private static function cookiePath(): string {
-        $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '/public/index.php'));
+    /**
+     * Rutas donde pudo quedar una cookie vieja. La vigente es siempre "/".
+     *
+     * @return list<string>
+     */
+    private static function rutasCookie(): array {
+        $rutas = ['/', '/public/'];
+        $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
         $dir = rtrim(dirname($script), '/');
-        if ($dir === '' || $dir === '.') {
-            return '/';
+        if ($dir !== '' && $dir !== '.' && $dir !== '/') {
+            $rutas[] = $dir . '/';
         }
-        return $dir . '/';
+
+        return array_values(array_unique($rutas));
     }
 }
